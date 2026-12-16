@@ -1,0 +1,5 @@
+XSOAR incident 48377 - "Cortex XDR Incident: PowerShell execution policy bypass on server"
+Type: Cortex XDR Incident
+Reported host: SRV-BKP-0003.corp.fabrikam.example (10.20.40.3)
+User: FABRIKAM\svc_nightly
+Alert fired at 02:00 UTC. Server team says a nightly backup task runs at that time.

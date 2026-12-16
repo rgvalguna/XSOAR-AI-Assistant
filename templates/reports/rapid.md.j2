@@ -1,0 +1,25 @@
+{% import "_macros.md.j2" as m %}
+{{ m.header(report_title, id, incident, generated) }}
+
+## Assessment
+
+{{ narrative or assessment_text or "No assessment has been recorded yet." }}
+
+## What the evidence shows
+
+{{ m.evidence_status(by_status) }}
+
+## Key indicators
+
+{{ m.ioc_table(iocs[:15]) }}
+
+## Next step
+
+{% set pending = commands | selectattr("state", "in", ["recommended", "needs-approval", "approved"]) | list %}
+{% if pending %}
+{% for c in pending %}
+- **{{ c.id }}** ({{ c.state }}): {{ c.command_line }}
+{% endfor %}
+{% else %}
+No command is currently pending.
+{% endif %}

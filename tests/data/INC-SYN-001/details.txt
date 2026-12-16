@@ -1,0 +1,6 @@
+XSOAR incident 48213 - "Cortex XDR Incident: Suspicious PowerShell from Office document"
+Type: Cortex XDR Incident
+Owner: soc.tier1@fabrikam.example
+Reported host: WKS-FIN-0142.corp.fabrikam.example (10.20.30.142)
+User: FABRIKAM\mreyes (Maria Reyes, Finance)
+User reported opening an invoice attachment from billing@invoices-portal.example at about 08:15 UTC.

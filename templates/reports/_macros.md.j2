@@ -1,0 +1,101 @@
+{% macro header(title, id, incident, generated) %}
+# {{ title }}: {{ id }}
+
+| Field | Value |
+| --- | --- |
+| Incident | {{ id }} |
+| Title | {{ incident.title | cell }} |
+| Status | {{ incident.status }} |
+| Severity | {{ incident.severity }} |
+| Confidence | {{ incident.confidence }} |
+| Opened | {{ incident.created }} |
+| Report generated | {{ generated }} |
+
+Identifiers such as HOST-001 and USER-001 are pseudonyms for real assets and accounts.
+{% endmacro %}
+
+{% macro finding_list(items, empty) %}
+{% if items %}
+{% for f in items %}
+- **{{ f.id }}** {{ f.title }} (confidence: {{ f.confidence }}{% if f.evidence %}; evidence: {{ f.evidence | join(", ") }}{% else %}; no evidence cited{% endif %}{% if f.accepted %}; gap accepted by analyst{% endif %})
+{% endfor %}
+{% else %}
+{{ empty }}
+{% endif %}
+{% endmacro %}
+
+{% macro evidence_status(by_status) %}
+### Confirmed findings
+
+{{ finding_list(by_status.confirmed, "None. Nothing in this incident is confirmed by evidence yet.") }}
+
+### Suspected findings
+
+{{ finding_list(by_status.suspected, "None recorded.") }}
+
+### Analytical assumptions
+
+{{ finding_list(by_status.assumption, "None recorded.") }}
+
+### Missing evidence
+
+{{ finding_list(by_status.missing, "None recorded.") }}
+
+### Unknown
+
+{{ finding_list(by_status.unknown, "None recorded.") }}
+{% endmacro %}
+
+{% macro timeline(events, gaps) %}
+{% if events %}
+| Time (UTC) | Event | Source | Certainty |
+| --- | --- | --- | --- |
+{% for e in events %}
+| {{ e.time }} | {{ e.event | cell }} | {{ e.source_text | cell }} | {{ e.certainty }} |
+{% endfor %}
+{% if gaps %}
+
+Gaps of one hour or more with no recorded event:
+
+{% for g in gaps %}
+- {{ g.from }} to {{ g.to }} ({{ g.minutes }} minutes)
+{% endfor %}
+{% endif %}
+{% else %}
+No timeline events recorded.
+{% endif %}
+{% endmacro %}
+
+{% macro ioc_table(iocs) %}
+{% if iocs %}
+| Type | Indicator (defanged) | DBot | Evidence | Other incidents |
+| --- | --- | --- | --- | --- |
+{% for i in iocs %}
+| {{ i.type }} | {{ i.value | cell }} | {{ i.dbot_label or "not scored" }}{% if i.dbot_conflict %} (vendors conflict){% endif %} | {{ i.evidence | join(", ") }} | {{ i.other_incidents | join(", ") or "none" }} |
+{% endfor %}
+{% else %}
+No indicators recorded.
+{% endif %}
+{% endmacro %}
+
+{% macro technique_table(techniques) %}
+{% if techniques %}
+| Technique | Name | Tactics | Findings |
+| --- | --- | --- | --- |
+{% for t in techniques %}
+| {{ t.id }} | {{ t.name | cell }} | {{ t.tactics | join(", ") }} | {{ t.findings | join(", ") }} |
+{% endfor %}
+{% else %}
+No ATT&CK techniques have been mapped to findings.
+{% endif %}
+{% endmacro %}
+
+{% macro decision_list(decisions) %}
+{% if decisions %}
+{% for d in decisions %}
+- **{{ d.id }}** ({{ d.kind }}, {{ d.created }}): {{ d.text }}
+{% endfor %}
+{% else %}
+No analyst decisions recorded.
+{% endif %}
+{% endmacro %}

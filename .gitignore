@@ -1,0 +1,15 @@
+# Raw evidence, pseudonym mappings, re-identified reports. Never commit.
+restricted/
+# Audit log and active-incident pointer (local operational state)
+audit/
+state/
+
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.claude/settings.local.json
+
+# Machine-specific config: vault path, real hostnames, users, domains
+config/artex-ir.local.yaml

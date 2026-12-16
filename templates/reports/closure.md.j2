@@ -1,0 +1,38 @@
+{% import "_macros.md.j2" as m %}
+{{ m.header(report_title, id, incident, generated) }}
+
+## Closure statement
+
+{{ narrative or assessment_text or "No closure statement has been recorded." }}
+
+## Closure checklist
+
+Record completeness: **{{ "all checks passed" if closure.ready else "checks outstanding" }}**
+
+| Check | Result | Detail |
+| --- | --- | --- |
+{% for c in closure.checks %}
+| {{ c.check | cell }} | {{ "passed" if c.passed else "NOT PASSED" }} | {{ c.detail | cell }} |
+{% endfor %}
+
+{{ closure.note }}
+
+## Findings at closure
+
+{{ m.evidence_status(by_status) }}
+
+## Timeline
+
+{{ m.timeline(events, gaps) }}
+
+## MITRE ATT&CK mapping
+
+{{ m.technique_table(techniques) }}
+
+## Indicators of compromise
+
+{{ m.ioc_table(iocs) }}
+
+## Decisions
+
+{{ m.decision_list(decisions) }}

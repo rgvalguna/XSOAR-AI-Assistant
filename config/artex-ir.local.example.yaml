@@ -1,0 +1,9 @@
+# Copy to config/artex-ir.local.yaml and fill in. That file is git-ignored:
+# it holds values that identify you or your organization. Each top-level key
+# overrides config/artex-ir.yaml; within `sanitize`, the keys you set here win.
+vault_path: "D:/Obsidian/MyVault/ARTEX-IR"   # a folder inside an Obsidian vault, or a vault of its own
+sanitize:
+  internal_domains: []     # e.g. ["corp.example.com"]
+  known_hostnames: []
+  known_usernames: []
+  extra_terms: []          # organization name, site codes

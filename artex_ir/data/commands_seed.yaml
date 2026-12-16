@@ -1,0 +1,284 @@
+# Seed for the approved command reference (vault/KB/Commands).
+#
+# Every entry starts as verified: false. "doc_check" records how the entry was
+# compared with the vendor's online documentation on 2026-12-07:
+#   verbatim  - command name and listed arguments read directly on the docs page
+#   summary   - confirmed through an automated summary of the docs page (less reliable)
+#   unchecked - written from general knowledge, not compared with any page
+# None of these replaces checking the command in YOUR tenant and pack version.
+# Argument lists are deliberately partial: only arguments that were checked.
+
+defaults:
+  ir:
+    integration: "Palo Alto Networks Cortex XDR - Investigation and Response"
+    source_url: "https://xsoar.pan.dev/docs/reference/integrations/cortex-xdr---ir"
+  xql:
+    integration: "Cortex XDR - XQL Query Engine"
+    source_url: "https://xsoar.pan.dev/docs/reference/integrations/cortex-xdr---xql-query-engine"
+  builtin:
+    integration: "Cortex XSOAR generic command (served by whichever reputation integrations are enabled)"
+    source_url: "https://xsoar.pan.dev/docs/integrations/generic-commands-reputation"
+
+commands:
+  # ---- Cortex XDR - IR: read-only ------------------------------------
+  - name: xdr-get-incidents
+    group: ir
+    purpose: List XDR incidents, filtered by incident IDs, status or time.
+    arguments: [incident_id_list, status, limit]
+    expected_output: Incident records (id, status, severity, alert and host counts, creation time).
+    doc_check: verbatim
+    doc_note: Marked deprecated in the current online docs (replacement named there - xdr-case-list). Your installed pack may differ.
+  - name: xdr-get-incident-extra-data
+    group: ir
+    purpose: Return additional data for one XDR incident - related alerts, network artifacts and file artifacts.
+    arguments: [incident_id, alerts_limit]
+    expected_output: Incident summary plus its alerts (process, command line, hashes, hosts, users) and artifacts.
+    doc_check: verbatim
+    doc_note: Marked deprecated in the current online docs. Your installed pack may differ.
+  - name: xdr-get-alerts
+    group: ir
+    purpose: List XDR alerts using built-in filters.
+    arguments: [alert_id, severity, time_frame, limit]
+    expected_output: Alert records with detection time, host, process and action fields.
+    doc_check: verbatim
+    doc_note: Marked deprecated in the current online docs (replacement named there - xdr-issue-list). Your installed pack may differ.
+  - name: xdr-get-endpoints
+    group: ir
+    purpose: List endpoints matching filters, with agent status, isolation state and versions.
+    arguments: [endpoint_id_list, hostname, ip_list, status, isolate, limit]
+    expected_output: Endpoint records (endpoint_status, is_isolated, operational_status, last_seen, versions, users).
+    doc_check: summary
+  - name: xdr-get-contributing-event
+    group: ir
+    purpose: Retrieve the contributing events behind a correlation alert.
+    arguments: [alert_ids]
+    expected_output: Raw events that triggered the correlation alert. Errors for non-correlation alerts.
+    doc_check: verbatim
+  - name: xdr-get-cloud-original-alerts
+    group: ir
+    purpose: Return the original alert information for the given alert IDs.
+    arguments: [alert_ids]
+    expected_output: Original alert detail for each alert ID.
+    doc_check: summary
+    doc_note: Listed as deprecated in the current online docs. Your installed pack may differ.
+  - name: xdr-get-quarantine-status
+    group: ir
+    purpose: Retrieve the quarantine status of a file on an endpoint.
+    arguments: [endpoint_id, file_hash, file_path]
+    expected_output: Whether the file is quarantined on that endpoint.
+    doc_check: summary
+  - name: xdr-action-status-get
+    group: ir
+    purpose: Retrieve the status of a previously requested response action by action ID.
+    arguments: [action_id]
+    expected_output: Per-endpoint status of the action.
+    doc_check: summary
+  - name: xdr-retrieve-file-details
+    group: ir
+    purpose: View the file retrieved by a given file-retrieval action ID.
+    arguments: [action_id]
+    expected_output: Details / download entry for the retrieved file.
+    doc_check: summary
+  - name: xdr-get-script-execution-results
+    group: ir
+    purpose: Retrieve the results of a script execution action.
+    arguments: [action_id]
+    expected_output: Per-endpoint script output and return values.
+    doc_check: summary
+  - name: xdr-get-audit-agent-reports
+    group: ir
+    purpose: Retrieve agent event reports (agent audit log) with filters.
+    arguments: [endpoint_ids, endpoint_names, type, sub_type, result, limit]
+    expected_output: Agent audit events such as installs, policy updates and action results.
+    doc_check: summary
+  - name: xdr-get-audit-management-logs
+    group: ir
+    purpose: Retrieve management audit logs (console user activity) with filters.
+    arguments: [email, type, sub_type, result, limit]
+    expected_output: Management audit entries - who did what in the XDR console.
+    doc_check: summary
+
+  # ---- Cortex XDR - IR: state-changing or endpoint-touching ------------
+  - name: xdr-endpoint-isolate
+    group: ir
+    state_changing: true
+    purpose: Isolate an endpoint from the network.
+    arguments: [endpoint_id]
+    expected_output: Action ID for the isolation request.
+    risk_note: Cuts the host off from the network. Business impact must be approved by a human first.
+    doc_check: summary
+  - name: xdr-endpoint-unisolate
+    group: ir
+    state_changing: true
+    purpose: Reverse the isolation of an endpoint.
+    arguments: [endpoint_id]
+    expected_output: Action ID for the un-isolation request.
+    risk_note: Restores network access. Only after the host is confirmed remediated.
+    doc_check: summary
+  - name: xdr-endpoint-scan-execute
+    group: ir
+    state_changing: true
+    purpose: Run a malware scan on selected endpoints.
+    arguments: [endpoint_id_list]
+    expected_output: Action ID for the scan request.
+    risk_note: Starts work on the endpoint and may affect performance.
+    doc_check: summary
+  - name: xdr-file-retrieve
+    group: ir
+    state_changing: true
+    purpose: Retrieve files from selected endpoints.
+    arguments: [endpoint_ids, windows_file_paths, linux_file_paths, mac_file_paths]
+    expected_output: Action ID; the file is then available through xdr-retrieve-file-details.
+    risk_note: Pulls a file (possibly malware or sensitive data) off the endpoint. Needs approval and safe handling.
+    doc_check: summary
+  - name: xdr-file-quarantine
+    group: ir
+    state_changing: true
+    purpose: Quarantine a file on selected endpoints.
+    arguments: [endpoint_id_list, file_path, file_hash]
+    expected_output: Action ID for the quarantine request.
+    risk_note: Removes the file from use on the endpoint.
+    doc_check: summary
+  - name: xdr-file-restore
+    group: ir
+    state_changing: true
+    purpose: Restore a quarantined file on endpoints.
+    arguments: [file_hash, endpoint_id]
+    expected_output: Action ID for the restore request.
+    risk_note: Puts a previously quarantined file back.
+    doc_check: summary
+  - name: xdr-blocklist-files
+    group: ir
+    state_changing: true
+    purpose: Add file hashes to the tenant block list.
+    arguments: [hash_list, comment]
+    expected_output: Confirmation that the hashes were added.
+    risk_note: Tenant-wide effect. A wrong hash can block legitimate software everywhere.
+    doc_check: summary
+  - name: xdr-update-incident
+    group: ir
+    state_changing: true
+    purpose: Update fields of an XDR incident (status, assignee, manual severity, resolve comment).
+    arguments: [incident_id, status, manual_severity, assigned_user_mail, resolve_comment]
+    expected_output: Confirmation of the update.
+    risk_note: Changes the incident record in XDR.
+    doc_check: summary
+    doc_note: Listed as deprecated in the current online docs. Your installed pack may differ.
+  - name: xdr-script-commands-execute
+    group: ir
+    state_changing: true
+    purpose: Run shell commands on endpoints through the XDR agent.
+    arguments: [endpoint_ids, commands]
+    expected_output: Action ID; results through xdr-get-script-execution-results.
+    risk_note: Arbitrary command execution on the endpoint.
+    doc_check: summary
+  - name: xdr-kill-process-script-execute
+    group: ir
+    state_changing: true
+    purpose: Kill named processes on endpoints.
+    arguments: [endpoint_ids, process_name]
+    expected_output: Action ID for the script execution.
+    risk_note: Terminates processes; destroys volatile evidence.
+    doc_check: summary
+  - name: xdr-file-delete-script-execute
+    group: ir
+    state_changing: true
+    purpose: Delete specified files on endpoints.
+    arguments: [endpoint_ids, file_path]
+    expected_output: Action ID for the script execution.
+    risk_note: Irreversible deletion; destroys evidence unless the file was collected first.
+    doc_check: summary
+  - name: xdr-file-exist-script-execute
+    group: ir
+    state_changing: true
+    purpose: Check whether specified files exist on endpoints.
+    arguments: [endpoint_ids, file_path]
+    expected_output: Action ID; per-endpoint true/false through the script results.
+    risk_note: Read-only in effect, but it executes a script on the endpoint, so it needs approval.
+    doc_check: summary
+
+  # ---- Cortex XDR - XQL Query Engine (read-only queries; consume XQL quota) ----
+  - name: xdr-xql-generic-query
+    group: xql
+    purpose: Run an XQL query and retrieve its results.
+    arguments: [query, time_frame]
+    expected_output: Query result rows, or a query ID to poll.
+    doc_check: verbatim
+  - name: xdr-xql-get-query-results
+    group: xql
+    purpose: Retrieve the results of an already executed XQL query.
+    arguments: [query_id]
+    expected_output: Result rows for that query ID.
+    doc_check: verbatim
+  - name: xdr-xql-file-event-query
+    group: xql
+    purpose: Query file events by file SHA256.
+    arguments: [endpoint_id, file_sha256, time_frame]
+    expected_output: File events (create, write, rename, delete) involving that hash.
+    doc_check: verbatim
+  - name: xdr-xql-process-event-query
+    group: xql
+    purpose: Query process events by process SHA256.
+    arguments: [endpoint_id, process_sha256, time_frame]
+    expected_output: Process execution events for that hash, with command lines and parents.
+    doc_check: verbatim
+  - name: xdr-xql-network-connection-query
+    group: xql
+    purpose: Query network connections by local IP, remote IP and port.
+    arguments: [endpoint_id, local_ip, remote_ip, time_frame]
+    expected_output: Network connection events between those addresses.
+    doc_check: summary
+  - name: xdr-xql-dns-query
+    group: xql
+    purpose: Query DNS activity by DNS query or external domain.
+    arguments: [endpoint_id, external_domain, dns_query, time_frame]
+    expected_output: DNS query events for that domain.
+    doc_check: summary
+  - name: xdr-xql-registry-query
+    group: xql
+    purpose: Query Windows registry events by registry key name.
+    arguments: [endpoint_id, reg_key_name, time_frame]
+    expected_output: Registry events touching that key.
+    doc_check: summary
+  - name: xdr-xql-event-log-query
+    group: xql
+    purpose: Query event logs by event ID.
+    arguments: [endpoint_id, event_id, time_frame]
+    expected_output: Event log entries with that event ID.
+    doc_check: summary
+  - name: xdr-xql-process-causality-network-activity-query
+    group: xql
+    purpose: Find network connections created by a process causality ID.
+    arguments: [endpoint_id, process_causality_id, time_frame]
+    expected_output: Network activity attributed to that causality chain.
+    doc_check: summary
+
+  # ---- Generic XSOAR reputation commands -------------------------------
+  - name: ip
+    group: builtin
+    purpose: Look up the reputation of an IP address across enabled reputation integrations.
+    arguments: [ip]
+    expected_output: DBotScore entries per vendor plus IP context.
+    risk_note: Sends the indicator to third-party reputation services. Do not submit internal addresses.
+    doc_check: unchecked
+  - name: domain
+    group: builtin
+    purpose: Look up the reputation of a domain across enabled reputation integrations.
+    arguments: [domain]
+    expected_output: DBotScore entries per vendor plus domain context.
+    risk_note: Sends the indicator to third-party reputation services.
+    doc_check: unchecked
+  - name: url
+    group: builtin
+    purpose: Look up the reputation of a URL across enabled reputation integrations.
+    arguments: [url]
+    expected_output: DBotScore entries per vendor plus URL context.
+    risk_note: Sends the URL to third-party services; URLs can carry tokens or internal names.
+    doc_check: unchecked
+  - name: file
+    group: builtin
+    purpose: Look up the reputation of a file hash across enabled reputation integrations.
+    arguments: [file]
+    expected_output: DBotScore entries per vendor plus file context.
+    risk_note: Sends the hash to third-party reputation services.
+    doc_check: unchecked

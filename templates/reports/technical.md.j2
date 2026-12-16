@@ -1,0 +1,81 @@
+{% import "_macros.md.j2" as m %}
+{{ m.header(report_title, id, incident, generated) }}
+
+## 1. Summary
+
+{{ narrative or assessment_text or "No assessment has been recorded yet." }}
+
+{% if narrative and assessment_text %}
+### Current assessment (revision {{ assessments[-1].revision }})
+
+{{ assessment_text }}
+{% endif %}
+
+## 2. Findings by evidence status
+
+{{ m.evidence_status(by_status) }}
+
+## 3. Finding details
+
+{% for f in findings %}
+### {{ f.id }}: {{ f.title }}
+
+Status: {{ f.status }}. Confidence: {{ f.confidence }}. Evidence: {{ f.evidence | join(", ") or "none cited" }}. Techniques: {{ f.techniques | join(", ") or "none mapped" }}.
+
+{{ f.description }}
+
+{% else %}
+No findings recorded.
+{% endfor %}
+
+## 4. Timeline
+
+{{ m.timeline(events, gaps) }}
+
+## 5. MITRE ATT&CK mapping
+
+{{ m.technique_table(techniques) }}
+
+## 6. Indicators of compromise
+
+{{ m.ioc_table(iocs) }}
+
+## 7. Evidence collected
+
+{% if evidence %}
+| Evidence | Kind | Source command | Collected | Injection flags |
+| --- | --- | --- | --- | --- |
+{% for e in evidence %}
+| {{ e.id }} | {{ e.kind }} | {{ e.source_command | cell }} | {{ e.collected }} | {{ e.injection_flags }} |
+{% endfor %}
+{% else %}
+No evidence ingested.
+{% endif %}
+
+## 8. Investigation commands
+
+{% if commands %}
+| ID | Command | State | State-changing | Output |
+| --- | --- | --- | --- | --- |
+{% for c in commands %}
+| {{ c.id }} | {{ c.command_line | cell }} | {{ c.state }} | {{ "yes" if c.state_changing else "no" }} | {{ c.output or "none" }} |
+{% endfor %}
+{% else %}
+No commands recorded.
+{% endif %}
+
+## 9. Analyst decisions
+
+{{ m.decision_list(decisions) }}
+
+## 10. Assessment history
+
+{% if assessments %}
+| Revision | Severity | Confidence | Recorded |
+| --- | --- | --- | --- |
+{% for a in assessments %}
+| {{ a.revision }} | {{ a.severity }} | {{ a.confidence }} | {{ a.created }} |
+{% endfor %}
+{% else %}
+No assessments recorded.
+{% endif %}

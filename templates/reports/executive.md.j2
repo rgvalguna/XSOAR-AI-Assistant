@@ -1,0 +1,22 @@
+{% import "_macros.md.j2" as m %}
+{{ m.header(report_title, id, incident, generated) }}
+
+## Summary
+
+{{ narrative or assessment_text or "No assessment has been recorded yet." }}
+
+## What we know
+
+{{ m.finding_list(by_status.confirmed, "Nothing has been confirmed by evidence yet.") }}
+
+## What we suspect but have not confirmed
+
+{{ m.finding_list(by_status.suspected + by_status.assumption, "Nothing further is suspected at this time.") }}
+
+## What we do not know yet
+
+{{ m.finding_list(by_status.missing + by_status.unknown, "No open questions are recorded.") }}
+
+## Decisions taken
+
+{{ m.decision_list(decisions) }}

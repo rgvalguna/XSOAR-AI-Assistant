@@ -1,0 +1,29 @@
+{% import "_macros.md.j2" as m %}
+# {{ report_title }}: {{ id }}
+
+**Severity:** {{ incident.severity }}. **Confidence in this assessment:** {{ incident.confidence }}. **Status:** {{ incident.status }}. Prepared {{ generated }}.
+
+## Situation
+
+{{ narrative or assessment_text or "No assessment has been recorded yet." }}
+
+## Facts established
+
+{{ m.finding_list(by_status.confirmed, "No facts are established by evidence yet.") }}
+
+## Open questions
+
+{{ m.finding_list(by_status.suspected + by_status.assumption + by_status.missing + by_status.unknown, "No open questions are recorded.") }}
+
+## Decisions and approvals
+
+{{ m.decision_list(decisions) }}
+
+{% set approvals = commands | selectattr("state", "equalto", "needs-approval") | list %}
+{% if approvals %}
+## Awaiting a decision
+
+{% for c in approvals %}
+- {{ c.command_line }}
+{% endfor %}
+{% endif %}

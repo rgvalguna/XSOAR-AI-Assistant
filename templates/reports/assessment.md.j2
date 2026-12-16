@@ -1,0 +1,93 @@
+{% import "_macros.md.j2" as m %}
+# {{ report_title }}: {{ id }}
+
+| Field | Value |
+| --- | --- |
+| Incident ID | {{ id }} |
+| Incident title | {{ incident.title | cell }} |
+| Classification | {{ classification | cell }} |
+| Severity | {{ incident.severity }} |
+| Confidence level | {{ incident.confidence }} |
+| Preliminary disposition | {{ disposition }} |
+| Status | {{ incident.status }} |
+| Assessed by | {{ engine or "not recorded" }} |
+| Generated | {{ generated }} |
+
+Severity is the assessed severity of the incident, scored from evidence. It is not the alert severity assigned by the detecting product.
+
+## Executive summary
+
+{{ narrative or summary or "No assessment has been recorded yet." }}
+
+## Affected endpoints and users
+
+- Endpoints: {{ affected_hosts | join(", ") or pending_word }}
+- Users: {{ affected_users | join(", ") or pending_word }}
+
+## Confirmed technical findings
+
+{{ m.finding_list(by_status.confirmed, "None. Nothing in this incident is confirmed by evidence yet.") }}
+
+## Suspected malicious activities
+
+{{ m.finding_list(by_status.suspected, "None recorded.") }}
+
+## Analytical assumptions
+
+{{ m.finding_list(by_status.assumption, "None recorded.") }}
+
+## Detection and prevention outcomes
+
+{% if outcomes %}
+| Outcome reported by the product | Alerts |
+| --- | --- |
+{% for k, v in outcomes.items() %}
+| {{ k | cell }} | {{ v }} |
+{% endfor %}
+
+Each outcome applies to that alert's single action only.
+{% else %}
+No alert outcome data in the evidence.
+{% endif %}
+
+## Potential attack vector
+
+{{ attack_vector }}{% if attack_vector != pending_word %} (status: {{ attack_vector_status }}){% endif %}
+
+## Potential scope of compromise
+
+{{ scope }}{% if scope != pending_word %} (status: {{ scope_status }}){% endif %}
+
+## Indicators of Compromise
+
+{{ m.ioc_table(iocs) }}
+
+## MITRE ATT&CK mapping
+
+{{ m.technique_table(techniques) }}
+
+## Security and operational impact
+
+{{ impact }}
+
+## Immediate recommended actions
+
+{{ actions }}
+
+## Next recommended investigation command
+
+{% if pending %}
+{% for c in pending %}
+- {{ c.command_line }} ({{ c.id }}, {{ c.state }})
+{% endfor %}
+{% else %}
+None pending.
+{% endif %}
+
+## Investigation gaps
+
+{{ m.finding_list(open_gaps, "No open gaps recorded.") }}
+
+## Basis for severity
+
+{{ basis or "No scoring basis recorded." }}

@@ -1,0 +1,8 @@
+{
+  "DBotScore": [
+    {"Indicator": "3b7e9d0c1f2a4b5c6d7e8f9a0b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d4", "Type": "file", "Vendor": "VendorA Threat Intel", "Score": 3, "Reliability": "B - Usually reliable"},
+    {"Indicator": "3b7e9d0c1f2a4b5c6d7e8f9a0b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d4", "Type": "file", "Vendor": "VendorB Sandbox", "Score": 1, "Reliability": "C - Fairly reliable"},
+    {"Indicator": "203.0.113.77", "Type": "ip", "Vendor": "VendorA Threat Intel", "Score": 2, "Reliability": "B - Usually reliable"},
+    {"Indicator": "cdn-update.badsite.example", "Type": "domain", "Vendor": "VendorA Threat Intel", "Score": 0, "Reliability": "B - Usually reliable"}
+  ]
+}

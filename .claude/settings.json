@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./restricted/**)",
+      "Edit(./restricted/**)",
+      "WebFetch",
+      "WebSearch"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard_raw.py"],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

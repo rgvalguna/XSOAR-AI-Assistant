@@ -1,0 +1,45 @@
+# ARTEX-IR configuration (shared defaults, safe to publish).
+# Put this machine's values - vault_path and the sanitize lists with your real
+# hostnames, users and domains - in config/artex-ir.local.yaml, which git ignores
+# and which overrides this file. See config/artex-ir.local.example.yaml.
+platform: xsoar6                 # Cortex XSOAR 6.x on-prem, Cortex XDR - IR pack
+vault_path: vault                # where the record lives; set your own in config/artex-ir.local.yaml
+restricted_path: restricted      # raw evidence + pseudonym mapping. Never read by Claude.
+
+# Phase 3 switch. ARTEX-IR has no API client; this stays false until an
+# authorized, read-only integration is deliberately added.
+production_api_enabled: false
+
+sanitize:
+  # Domain suffixes that belong to your organization. Hosts and e-mail addresses
+  # under them are pseudonymized. Add yours, e.g. "corp.acme.com".
+  internal_domains: []
+  # Extra internal ranges beyond RFC1918 / CGNAT / link-local, e.g. "198.18.0.0/15".
+  internal_cidrs: []
+  # Names that must always be masked, even when they appear in free text.
+  known_hostnames: []
+  known_usernames: []
+  # Extra literal strings to mask (organization name, site codes, project names).
+  extra_terms: []
+  # true = also mask public IPs, domains and hashes (disables IOC analysis).
+  mask_external_iocs: false
+
+# External threat-intelligence lookups. ARTEX-IR has no enrichment client and its agents have
+# no network tools; this flag documents the policy and stays false.
+external_enrichment_enabled: false
+
+# Local AI engine (python -m artex_ir chat). Runs on Ollama on this machine: no cloud, no API key.
+local_mode:
+  host: "http://127.0.0.1:11434"
+  model: "qwen3:8b"        # chosen after testing on the synthetic incidents; qwen2.5:7b is faster
+  num_ctx: 8192            # context window in tokens; larger needs more VRAM
+  temperature: 0.1
+  timeout_seconds: 240     # per model call
+  max_output_tokens: 2048  # cap on each answer
+  allow_remote: false      # true would allow an Ollama server on another machine. Leave false.
+  think: false
+
+# Retention of raw evidence. 0 = keep until you purge it yourself.
+# Nothing is ever deleted automatically; `retention` only lists what is past this age.
+retention:
+  raw_days: 0

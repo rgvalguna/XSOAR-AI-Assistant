@@ -1,0 +1,22 @@
+{
+  "alerts": [
+    {
+      "alert_id": "920101",
+      "name": "PowerShell script executed with execution policy bypass",
+      "severity": "medium",
+      "category": "Execution",
+      "source": "XDR Agent",
+      "action": "DETECTED",
+      "action_pretty": "Detected (Reported)",
+      "detection_timestamp": 1796090400000,
+      "host_name": "SRV-BKP-0003",
+      "endpoint_id": "0a1b2c3d4e5f60718293a4b5c6d7e8f9",
+      "user_name": "FABRIKAM\\svc_nightly",
+      "actor_process_image_name": "powershell.exe",
+      "actor_process_command_line": "powershell.exe -ExecutionPolicy Bypass -File D:\\Scripts\\nightly-backup.ps1",
+      "actor_process_signature_status": "Signed",
+      "causality_actor_process_image_name": "taskeng.exe",
+      "causality_actor_process_command_line": "taskeng.exe {scheduled task: Nightly Backup}"
+    }
+  ]
+}

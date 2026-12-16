@@ -1,0 +1,53 @@
+# Spot Report
+
+**Case ID:** {{ id }}
+
+**Incident Classification:** {{ classification }}
+
+**WHAT:** {{ spot.what }}
+
+**WHERE:** {{ spot.where }}
+
+**WHEN:** {{ spot.when }}
+
+**WHO:** {{ spot.who }}
+
+**WHY:** {{ spot.why }}
+
+**HOW:** {{ spot.how }}
+
+## Technical Findings
+
+{% if confirmed %}
+{% for f in confirmed %}
+- {{ f.title }} ({{ f.evidence | join(", ") }})
+{% endfor %}
+{% else %}
+- No finding is confirmed by evidence yet.
+{% endif %}
+{% for f in by_status.suspected %}
+- Suspected, not confirmed: {{ f.title }}
+{% endfor %}
+{% for f in open_gaps %}
+- Not yet established: {{ f.title }}
+{% endfor %}
+
+## Action Taken
+
+{{ spot.action_taken }}
+
+## Current Status
+
+{{ spot.current_status }}
+
+## Assessment
+
+Severity: {{ incident.severity }}. Confidence: {{ incident.confidence }}.
+
+{{ narrative or summary or pending_word }}
+
+## Recommendations
+
+{{ spot.recommendations }}
+
+Prepared {{ generated }}. Identifiers such as HOST-001 and USER-001 are pseudonyms. "Under Investigation" and "Unknown" mark information the evidence does not yet establish.
